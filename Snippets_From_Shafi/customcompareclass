@@ -1,0 +1,59 @@
+#include<bits/stdc++.h>
+
+struct CompareSum {
+    bool operator()(const vector<int>& a, const vector<int>& b) {
+        // Return true if 'a' should come AFTER 'b' (higher sum = lower priority)
+        return (a[0] + a[1]) > (b[0] + b[1]);
+    }
+};
+
+#include <vector>
+#include <queue>
+#include <cmath>
+
+using namespace std;
+
+class Solution {
+public:
+    int minCostConnectPoints(vector<vector<int>>& points) {
+        int n = points.size();
+        int totalWeight = 0;
+        int edgesConnected = 0;
+        
+        // Track which points are already in the Minimum Spanning Tree
+        vector<bool> inMST(n, false);
+        
+        // Priority Queue stores: {distance_to_mst, point_index}
+        // We use 'greater' to make it a min-heap (smallest distance on top)
+        priority_queue<pair<int, int>, vector<pair<int, int>>, greater<pair<int, int>>> pq;
+
+        // Start with the first point (index 0). Distance to start is 0.
+        pq.push({0, 0});
+
+        while (edgesConnected < n) {
+            int d = pq.top().first;
+            int u = pq.top().second;
+            pq.pop();
+
+            // Skip if this point is already part of the MST
+            if (inMST[u]) continue;
+
+            // Add point to MST
+            inMST[u] = true;
+            totalWeight += d;
+            edgesConnected++;
+
+            // Check all other points 'v' to see if they are closer to the current MST
+            for (int v = 0; v < n; ++v) {
+                if (!inMST[v]) {
+                    // Manhattan distance formula
+                    int dist = abs(points[u][0] - points[v][0]) + 
+                               abs(points[u][1] - points[v][1]);
+                    pq.push({dist, v});
+                }
+            }
+        }
+
+        return totalWeight;
+    }
+};

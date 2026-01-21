@@ -1,0 +1,33 @@
+/* QUESTION 1: The Bottleneck MST
+Find a spanning tree such that the weight of the maximum edge used in the tree 
+is minimized. Print this "Min-Max" weight. 
+*/
+
+void solveBottleneckMST() {
+    int N, M;
+    cin >> N >> M;
+    vector<Edge> edges(M);
+    for(int i=0; i<M; ++i) cin >> edges[i].u >> edges[i].v >> edges[i].w;
+
+    /* EXPLANATION:
+    Standard Kruskal's Algorithm naturally solves the Bottleneck MST problem.
+    By sorting edges from smallest to largest, we ensure that we only pick
+    larger edges when absolutely necessary to connect components.
+    The weight of the last edge added to the MST is the answer.
+    */
+
+    sort(edges.begin(), edges.end(), compareEdges);
+    DSU dsu(N);
+    int maxEdgeWeight = 0;
+    int edgesCount = 0;
+
+    for(auto& edge : edges) {
+        if(dsu.unite(edge.u, edge.v)) {
+            maxEdgeWeight = edge.w; // Update with the latest (largest so far) edge
+            edgesCount++;
+        }
+    }
+
+    if(edgesCount == N - 1) cout << "Bottleneck Capacity: " << maxEdgeWeight << endl;
+    else cout << "IMPOSSIBLE" << endl;
+}
